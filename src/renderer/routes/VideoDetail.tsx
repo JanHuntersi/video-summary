@@ -518,7 +518,11 @@ export default function VideoDetail() {
         <TranscribeDialog
           mode={transcribeDialog}
           defaultModel={(meta.transcription?.model ?? settings.whisper.defaultModel) as WhisperModel}
-          defaultLanguage={meta.transcription?.language ?? 'auto'}
+          defaultLanguage={
+            meta.transcription && meta.transcription.language !== 'auto'
+              ? meta.transcription.language
+              : settings.whisper.defaultLanguage
+          }
           onCancel={() => setTranscribeDialog(null)}
           onStart={startTranscription}
         />

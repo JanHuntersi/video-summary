@@ -66,10 +66,10 @@ const api = {
   sessions: {
     list: (): Promise<SessionItem[]> => ipcRenderer.invoke('sessions:list'),
     get: (id: string): Promise<SessionItem | null> => ipcRenderer.invoke('sessions:get', id),
-    startLocal: (sourcePath: string, title: string): Promise<{ id: string }> =>
-      ipcRenderer.invoke('sessions:startLocal', { sourcePath, title }),
-    startUrl: (url: string, title?: string): Promise<{ id: string }> =>
-      ipcRenderer.invoke('sessions:startUrl', { url, title }),
+    startLocal: (sourcePath: string, title: string, language?: string): Promise<{ id: string }> =>
+      ipcRenderer.invoke('sessions:startLocal', { sourcePath, title, language }),
+    startUrl: (url: string, title?: string, language?: string): Promise<{ id: string }> =>
+      ipcRenderer.invoke('sessions:startUrl', { url, title, language }),
     cancel: (id: string): Promise<void> => ipcRenderer.invoke('sessions:cancel', id),
     dismiss: (id: string): Promise<void> => ipcRenderer.invoke('sessions:dismiss', id),
     startTranscribe: (videoId: string, opts?: { model?: string; language?: string }): Promise<{ id: string }> =>

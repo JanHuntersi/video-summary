@@ -1,21 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from './ui/button';
-
-const LANGUAGES: Array<{ code: string; label: string }> = [
-  { code: 'auto', label: 'Auto-detect' },
-  { code: 'en',   label: 'English' },
-  { code: 'sl',   label: 'Slovenian' },
-  { code: 'de',   label: 'German' },
-  { code: 'fr',   label: 'French' },
-  { code: 'es',   label: 'Spanish' },
-  { code: 'it',   label: 'Italian' },
-  { code: 'hr',   label: 'Croatian' },
-  { code: 'sr',   label: 'Serbian' },
-  { code: 'pt',   label: 'Portuguese' },
-  { code: 'nl',   label: 'Dutch' },
-  { code: 'pl',   label: 'Polish' },
-  { code: 'ru',   label: 'Russian' }
-];
+import { LANGUAGES } from '@renderer/lib/languages';
 
 interface ModelOption {
   id: 'tiny' | 'base' | 'small' | 'medium' | 'turbo' | 'large';
@@ -85,7 +70,7 @@ export function TranscribeDialog({ mode, defaultModel, defaultLanguage, onCancel
               ))}
             </select>
             <p className="text-xs text-slate-500 mt-1">
-              Pick the spoken language for best accuracy; <i>Auto-detect</i> works but is slower and less reliable on short clips.
+              Pick the main spoken language. <i>Auto-detect</i> only listens to the first 30 seconds, so an English intro can turn the whole transcript into English.
             </p>
           </div>
 

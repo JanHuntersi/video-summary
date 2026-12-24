@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@renderer/components/ui/button';
 import { cn } from '@renderer/lib/cn';
+import { LANGUAGES } from '@renderer/lib/languages';
+import { useSettings } from '@renderer/stores/settings';
 import { toast } from '@renderer/components/Toast';
 
 type ImportSource = 'local' | 'url';
@@ -13,6 +15,12 @@ export default function NewVideo() {
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
+  const { settings, load } = useSettings();
+  // null = user hasn't picked one; follow the default from Settings.
+  const [pickedLanguage, setPickedLanguage] = useState<string | null>(null);
+  const language = pickedLanguage ?? settings?.whisper.defaultLanguage;
+
+  useEffect(() => { if (!settings) void load(); }, []);
 
   const pickFile = async () => {
     const f = await window.api.library.pickFile();
@@ -26,7 +34,7 @@ export default function NewVideo() {
     if (!sourcePath || !title) return;
     setBusy(true);
     try {
-      const { id } = await window.api.sessions.startLocal(sourcePath, title);
+      const { id } = await window.api.sessions.startLocal(sourcePath, title, language);
       nav(`/sessions/${id}`);
     } catch (e) {
       setBusy(false);
@@ -38,13 +46,23 @@ export default function NewVideo() {
     if (!url.trim()) return;
     setBusy(true);
     try {
-      const { id } = await window.api.sessions.startUrl(url.trim(), title || undefined);
+      const { id } = await window.api.sessions.startUrl(url.trim(), title || undefined, language);
       nav(`/sessions/${id}`);
     } catch (e) {
       setBusy(false);
       toast.error(`Could not start: ${(e as Error).message}`);
     }
   };
+
+  // Without auto-transcribe the language is picked later, in the Transcribe dialog.
+  const languagePicker = settings?.autoTranscribe && (
+    <label className="block text-sm">Spoken language<br />
+      <select value={language} onChange={e => setPickedLanguage(e.target.value)} disabled={busy}
+              className="border rounded px-2 py-1 w-full max-w-md">
+        {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label} ({l.code})</option>)}
+      </select>
+    </label>
+  );
 
   return (
     <div className="p-8 max-w-2xl mx-auto">
@@ -73,6 +91,7 @@ export default function NewVideo() {
                 <input value={title} onChange={e => setTitle(e.target.value)}
                        className="border rounded px-2 py-1 w-full max-w-md" />
               </label>
+              {languagePicker}
               <Button onClick={startLocal} disabled={busy || !title}>
                 {busy ? 'Starting…' : 'Start session'}
               </Button>
@@ -92,6 +111,7 @@ export default function NewVideo() {
             <input value={title} onChange={e => setTitle(e.target.value)} disabled={busy}
                    className="border rounded px-2 py-1 w-full max-w-md" />
           </label>
+          {languagePicker}
           <Button onClick={startUrl} disabled={busy || !url.trim()}>
             {busy ? 'Starting…' : 'Start session'}
           </Button>

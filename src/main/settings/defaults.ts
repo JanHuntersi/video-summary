@@ -23,7 +23,7 @@ export function defaultSettings(): AppSettings {
     // quality for major languages. Users transcribing Slovenian / Croatian /
     // Serbian get an in-dialog warning suggesting 'turbo' (~1.5 GB) for those
     // under-resourced languages.
-    whisper: { defaultModel: 'small', modelsDir: join(userData, 'whisper-models') },
+    whisper: { defaultModel: 'small', defaultLanguage: 'sl', modelsDir: join(userData, 'whisper-models') },
     ollama: { baseUrl: 'http://localhost:11434' },
     gemini: { hasKey: false },
     prompts: { summary: DEFAULT_SUMMARY_PROMPT, chat: DEFAULT_CHAT_PROMPT },
