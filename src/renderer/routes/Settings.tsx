@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSettings } from '@renderer/stores/settings';
 import { Button } from '@renderer/components/ui/button';
 import { ModelManager } from '@renderer/components/ModelManager';
+import { LANGUAGES } from '@renderer/lib/languages';
 import type { LlmProviderId } from '@shared/types';
 import { toast } from '@renderer/components/Toast';
 
@@ -104,6 +105,16 @@ export default function SettingsPage() {
                   className="border rounded px-2 py-1">
             {(['tiny','base','small','medium','turbo','large'] as const).map(m => <option key={m}>{m}</option>)}
           </select>
+        </label>
+        <label className="text-sm block mb-3">Default language:&nbsp;
+          <select value={settings.whisper.defaultLanguage}
+                  onChange={e => save({ whisper: { ...settings.whisper, defaultLanguage: e.target.value }})}
+                  className="border rounded px-2 py-1">
+            {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label} ({l.code})</option>)}
+          </select>
+          <span className="block text-xs text-slate-500 mt-1">
+            Also used for auto-started transcription. Auto-detect only listens to the first 30 seconds.
+          </span>
         </label>
         <div>
           <h3 className="text-sm font-medium mb-1.5">Downloaded models</h3>

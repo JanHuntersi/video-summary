@@ -223,3 +223,32 @@ describe('SessionManager.startTranscribe', () => {
     expect(m.get(id)?.stage).toBe('transcribed');
   });
 });
+
+describe('SessionManager per-import language', () => {
+  const cfg = {
+    libraryPath: '/tmp/lib', importMode: 'copy' as const,
+    autoTranscribe: true, autoSummarize: false,
+    modelsDir: '/tmp/models', defaultModel: 'small' as const,
+    defaultLanguage: 'sl'
+  };
+  const lastLanguage = async () => {
+    await new Promise(r => setTimeout(r, 20));
+    const { runTranscription } = await import('@main/transcription/transcribe-host');
+    return vi.mocked(runTranscription).mock.lastCall?.[0].language;
+  };
+
+  it('startLocal passes the chosen language to auto-transcribe', async () => {
+    await new SessionManager(cfg).startLocal({ sourcePath: '/tmp/x.mp4', title: 'T', language: 'en' });
+    expect(await lastLanguage()).toBe('en');
+  });
+
+  it('startUrl passes the chosen language to auto-transcribe', async () => {
+    await new SessionManager(cfg).startUrl({ url: 'https://example.com/v', language: 'de' });
+    expect(await lastLanguage()).toBe('de');
+  });
+
+  it('falls back to the default language', async () => {
+    await new SessionManager(cfg).startLocal({ sourcePath: '/tmp/x.mp4', title: 'T' });
+    expect(await lastLanguage()).toBe('sl');
+  });
+});

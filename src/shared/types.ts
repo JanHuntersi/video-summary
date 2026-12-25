@@ -47,7 +47,12 @@ export interface AppSettings {
   libraryPath: string;
   /** When true, delete the source file after importing it into the library. Default false (keep originals). */
   deleteOriginals: boolean;
-  whisper: { defaultModel: 'tiny' | 'base' | 'small' | 'medium' | 'turbo' | 'large'; modelsDir: string };
+  whisper: {
+    defaultModel: 'tiny' | 'base' | 'small' | 'medium' | 'turbo' | 'large';
+    /** Whisper language code, or 'auto' to detect from the first 30 s of audio. */
+    defaultLanguage: string;
+    modelsDir: string;
+  };
   ollama: { baseUrl: string };
   gemini: { hasKey: boolean };          // actual key in keychain
   prompts: { summary: string; chat: string };

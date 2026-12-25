@@ -5,7 +5,7 @@ import { loadSettings, getGeminiKey } from '@main/settings';
 
 let manager: SessionManager | null = null;
 
-async function buildConfig(): Promise<SessionManagerConfig> {
+export async function buildConfig(): Promise<SessionManagerConfig> {
   const s = await loadSettings();
   const geminiApiKey = (await getGeminiKey()) ?? undefined;
   return {
@@ -15,7 +15,7 @@ async function buildConfig(): Promise<SessionManagerConfig> {
     autoSummarize: s.autoSummarize,
     modelsDir: s.whisper.modelsDir,
     defaultModel: s.whisper.defaultModel,
-    defaultLanguage: 'auto',
+    defaultLanguage: s.whisper.defaultLanguage,
     defaultLlm: s.defaultLlm,
     summaryPrompt: s.prompts.summary,
     geminiApiKey,
@@ -46,10 +46,10 @@ export async function registerSessionsIpc(): Promise<void> {
 
   ipcMain.handle('sessions:list', () => manager!.getAll());
   ipcMain.handle('sessions:get', (_e, id: string) => manager!.get(id));
-  ipcMain.handle('sessions:startLocal', (_e, args: { sourcePath: string; title: string }) =>
+  ipcMain.handle('sessions:startLocal', (_e, args: { sourcePath: string; title: string; language?: string }) =>
     manager!.startLocal(args).then(id => ({ id }))
   );
-  ipcMain.handle('sessions:startUrl', (_e, args: { url: string; title?: string }) =>
+  ipcMain.handle('sessions:startUrl', (_e, args: { url: string; title?: string; language?: string }) =>
     manager!.startUrl(args).then(id => ({ id }))
   );
   ipcMain.handle('sessions:cancel', (_e, id: string) => manager!.cancel(id));

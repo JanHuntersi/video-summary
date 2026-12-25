@@ -85,7 +85,7 @@ export class SessionManager {
     return id;
   }
 
-  async startLocal(args: { sourcePath: string; title: string }): Promise<string> {
+  async startLocal(args: { sourcePath: string; title: string; language?: string }): Promise<string> {
     if (!this.cfg) throw new Error('SessionManager: config not set');
     const id = makeId();
     const internal: InternalSession = {
@@ -111,7 +111,7 @@ export class SessionManager {
       internal.stage = 'imported';
       internal.progress = null;
       this.emit();
-      await this.maybeAutoTranscribe(internal);
+      await this.maybeAutoTranscribe(internal, args.language);
     } catch (e) {
       internal.stage = 'error';
       internal.error = (e as Error).message;
@@ -121,7 +121,7 @@ export class SessionManager {
     return id;
   }
 
-  async startUrl(args: { url: string; title?: string }): Promise<string> {
+  async startUrl(args: { url: string; title?: string; language?: string }): Promise<string> {
     if (!this.cfg) throw new Error('SessionManager: config not set');
     const id = makeId();
     const internal: InternalSession = {
@@ -153,7 +153,7 @@ export class SessionManager {
       internal.progress = null;
       this.emit();
       // Fire-and-forget — caller already received id back from startUrl.
-      void this.maybeAutoTranscribe(internal);
+      void this.maybeAutoTranscribe(internal, args.language);
     }).catch(e => {
       if (internal.stage === 'cancelled') return;
       internal.stage = 'error';
@@ -212,10 +212,10 @@ export class SessionManager {
     this.emit();
   }
 
-  private async maybeAutoTranscribe(internal: InternalSession): Promise<void> {
+  private async maybeAutoTranscribe(internal: InternalSession, language?: string): Promise<void> {
     if (!this.cfg?.autoTranscribe || !internal.videoId) return;
     if (!this.cfg.modelsDir || !this.cfg.defaultModel) return; // misconfigured — skip silently
-    await this.runTranscribe(internal);
+    await this.runTranscribe(internal, { language });
   }
 
   async startTranscribe(videoId: string, opts?: { model?: ModelName; language?: string }): Promise<string> {

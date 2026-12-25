@@ -180,7 +180,7 @@ export default function SessionDetail() {
         <TranscribeDialog
           mode="transcribe"
           defaultModel={settings.whisper.defaultModel as WhisperModel}
-          defaultLanguage="auto"
+          defaultLanguage={settings.whisper.defaultLanguage}
           onCancel={() => setDialogOpen(false)}
           onStart={startTranscribe}
         />
